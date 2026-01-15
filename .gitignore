@@ -1,0 +1,13 @@
+dist
+node_modules
+.env
+.DS_Store
+.vscode
+.idea
+*.log
+coverage
+*.tmp
+*.bak
+*.swp
+thumbs.db
+*.class

@@ -1,0 +1,71 @@
+# Caprover Deployment Instructions
+
+This document outlines the steps to deploy the simple-map Svelte application to a Caprover server.
+
+## Prerequisites
+
+*   A running Caprover server.
+*   Caprover CLI installed and logged in (`caprover login`).
+*   The `caprover` CLI configured to your Caprover server.
+
+## Deployment Steps
+
+1.  **Navigate to the project root:**
+    Ensure your terminal is in the root directory of the `simple-map` project where `package.json`, `captain-definition`, and `Dockerfile` are located.
+
+    ```bash
+    cd /home/delwar/NextLevel/ec/ems/simple-map
+    ```
+
+2.  **Verify Caprover Configuration Files:**
+    Ensure that `captain-definition` and `Dockerfile` exist in the root directory and are correctly configured as follows:
+
+    **`captain-definition`:**
+    ```json
+    {
+      "schemaVersion": 2,
+      "dockerfilePath": "./Dockerfile"
+    }
+    ```
+
+    **`Dockerfile`:**
+    ```dockerfile
+    # Stage 1: Build the application
+    FROM node:18-alpine AS builder
+    WORKDIR /app
+    COPY package*.json ./
+    RUN npm install
+    COPY . .
+    RUN npm run build
+
+    # Stage 2: Serve the application
+    FROM nginx:stable-alpine
+    COPY --from=builder /app/dist /usr/share/nginx/html
+    EXPOSE 80
+    CMD ["nginx", "-g", "daemon off;"]
+    ```
+
+3.  **Build the Application (if not already built):**
+    Although Caprover will build the application using the `Dockerfile`, it's good practice to ensure it builds locally first to catch any errors.
+
+    ```bash
+    npm install
+    npm run build
+    ```
+
+4.  **Deploy using Caprover CLI:**
+    Use the Caprover CLI to deploy your application. Replace `<YOUR_APP_NAME>` with the name of your application on Caprover.
+
+    ```bash
+    caprover deploy --appName <YOUR_APP_NAME>
+    ```
+    The Caprover CLI will automatically detect the `captain-definition` and `Dockerfile` and proceed with the deployment.
+
+5.  **Access your application:**
+    Once the deployment is successful, your application will be accessible at the domain configured for `<YOUR_APP_NAME>` on your Caprover server.
+
+## Troubleshooting
+
+*   **"Caprover: App <YOUR_APP_NAME> does not exist."**: Ensure you have created the application on your Caprover dashboard before deploying.
+*   **Build failures on Caprover**: Check the deployment logs on the Caprover dashboard for more detailed error messages. Ensure your `Dockerfile` is correct and all dependencies are listed in `package.json`.
+*   **Application not accessible after deployment**: Verify that your Nginx configuration in `Dockerfile` correctly serves the static files and that port `80` is exposed. Also, check Caprover app settings for correct domain and HTTPS configuration.
